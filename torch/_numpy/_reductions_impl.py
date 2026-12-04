@@ -58,6 +58,20 @@ def _deco_axis_expand(
     return wrapped
 
 
+def _deco_reject_empty_tuple_axis(
+    func: Callable[Concatenate[torch.Tensor, AxisLike, _P], _R],
+) -> Callable[Concatenate[torch.Tensor, AxisLike, _P], _R]:
+    @functools.wraps(func)
+    def wrapped(
+        a: torch.Tensor, axis: AxisLike = None, *args: _P.args, **kwds: _P.kwargs
+    ) -> _R:
+        if isinstance(axis, tuple) and not axis:
+            raise TypeError("'tuple' object cannot be interpreted as an integer")
+        return func(a, axis, *args, **kwds)
+
+    return wrapped
+
+
 def _atleast_float(dtype: torch.dtype | None, other_dtype: torch.dtype) -> torch.dtype:
     """Return a dtype that is real or complex floating-point.
 
@@ -79,6 +93,7 @@ def count_nonzero(
     return a.count_nonzero(axis)
 
 
+@_deco_reject_empty_tuple_axis
 @_deco_axis_expand
 def argmax(
     a: ArrayLike,
@@ -99,6 +114,7 @@ def argmax(
     return torch.argmax(a, axis)
 
 
+@_deco_reject_empty_tuple_axis
 @_deco_axis_expand
 def argmin(
     a: ArrayLike,

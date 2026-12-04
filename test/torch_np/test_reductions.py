@@ -373,16 +373,14 @@ class TestGenericReductions(TestCase):
             func(a, axis=np.array([1, 2]))
 
     @parametrize_func
-    @decorateIf(
-        skip("func(..., axis=()) is not valid"),
-        lambda p: p["func"] in fails_empty_tuple,
-    )
     def test_axis_empty_generic(self, func):
-        if func in fails_empty_tuple:
-            raise SkipTest("func(..., axis=()) is not valid")
-
         a = np.array([[0, 0, 1], [1, 0, 1]])
-        assert_array_equal(func(a, axis=()), func(np.expand_dims(a, axis=0), axis=0))
+        if func in fails_empty_tuple:
+            assert_raises(TypeError, func, a, axis=())
+        else:
+            assert_array_equal(
+                func(a, axis=()), func(np.expand_dims(a, axis=0), axis=0)
+            )
 
     @parametrize_func
     def test_axis_bad_tuple(self, func):
