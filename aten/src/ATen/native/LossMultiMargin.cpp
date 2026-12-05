@@ -34,7 +34,8 @@ inline scalar_t multi_margin_inner_sum_cpu(
     }
 
     const scalar_t z = margin - input_target + input_data[d];
-    if (z > 0) {
+    // Let NaN margins propagate through the sum.
+    if (!(z <= 0)) {
       scalar_t h = (p == 1) ? z : z * z;
       if (weight_data != nullptr) {
         h *= weight_data[target_idx];

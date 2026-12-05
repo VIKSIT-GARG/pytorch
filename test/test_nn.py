@@ -8829,6 +8829,16 @@ class TestNNDeviceType(NNTestCase):
 
             self.assertEqual(x.grad, ref_x.grad)
 
+    @onlyCPU
+    @parametrize_test("p", [1, 2])
+    @parametrize_test("reduction", ["none", "mean", "sum"])
+    def test_multi_margin_loss_nan(self, device, p, reduction):
+        x = torch.tensor([[nan, 0.0, 0.0], [0.0, nan, 2.0], [0.0, 2.0, -2.0]], device=device)
+        target = torch.zeros(3, dtype=torch.long, device=device)
+        expected = x.new_tensor([nan, nan, 3**p / 3] if reduction == "none" else nan)
+
+        self.assertEqual(F.multi_margin_loss(x, target, p=p, reduction=reduction), expected)
+
     @expectedFailureMPS  # Unimplemented margin_loss
     @onlyNativeDeviceTypes
     @dtypes(torch.float, torch.double)
